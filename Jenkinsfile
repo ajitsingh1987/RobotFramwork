@@ -19,7 +19,7 @@ pipeline {
       steps {
         // Run Robot Framework tests, produce allure-results using allure-robotframework listener
         sh 'mkdir -p allure-results'
-        sh 'robot --outputdir allure-results --listener allure_robotframework tests'
+        sh 'python -m robot --outputdir allure-results --listener allure_robotframework tests'
       }
     }
     stage('Publish Allure') {

@@ -8,7 +8,7 @@ python -m playwright install --with-deps || true
 rfbrowser init || true
 
 mkdir -p allure-results
-robot --outputdir allure-results --listener allure_robotframework tests
+python -m robot --outputdir allure-results --listener allure_robotframework tests
 
 if command -v allure >/dev/null 2>&1; then
   allure generate allure-results -o allure-report --clean || true
