@@ -24,13 +24,21 @@ pipeline {
     }
     stage('Publish Allure') {
       steps {
-        // Generate Allure report if CLI available, otherwise archive results for Jenkins Allure plugin
+        // Install Allure CLI if missing and generate report; otherwise leave allure-results for Jenkins plugin
         sh '''
+set -euo pipefail
+if ! command -v allure >/dev/null 2>&1; then
+  echo "Allure CLI not found - installing"
+  ALLURE_VER=2.21.0
+  wget -qO /tmp/allure.zip https://github.com/allure-framework/allure2/releases/download/${ALLURE_VER}/allure-${ALLURE_VER}.zip
+  unzip -q /tmp/allure.zip -d /opt/allure || true
+  export PATH=/opt/allure/bin:$PATH
+fi
 if command -v allure >/dev/null 2>&1; then
   allure generate allure-results -o allure-report --clean || true
   echo "Allure report generated at ./allure-report"
 else
-  echo "Allure CLI not found - keep allure-results for Jenkins Allure plugin to publish"
+  echo "Allure CLI not available - keep allure-results for Jenkins Allure plugin to publish"
 fi
 '''
       }

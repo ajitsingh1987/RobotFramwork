@@ -60,15 +60,28 @@ jobs:
           name: allure-results
           path: allure-results
 
-      - name: Generate Allure report (optional)
+      - name: Install Allure CLI (Linux)
         if: runner.os == 'Linux'
         run: |
+          set -euo pipefail
+          echo "Installing Allure CLI to /opt/allure"
+          ALLURE_VER=2.21.0
+          wget -qO /tmp/allure.zip https://github.com/allure-framework/allure2/releases/download/${ALLURE_VER}/allure-${ALLURE_VER}.zip
+          sudo unzip -q /tmp/allure.zip -d /opt/allure || true
+          echo "/opt/allure/bin" >> $GITHUB_PATH
+
+      - name: Generate Allure report
+        if: runner.os == 'Linux'
+        run: |
+          set -euo pipefail
           if command -v allure >/dev/null 2>&1; then
             allure generate allure-results -o allure-report --clean || true
+          else
+            echo "Allure CLI not found; skipping HTML generation"
           fi
         continue-on-error: true
 
-      - name: Upload Allure report (optional)
+      - name: Upload Allure report
         if: always()
         uses: actions/upload-artifact@v4
         with:

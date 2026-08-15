@@ -27,6 +27,14 @@ pipeline {
     stage('Publish') {
       steps {
         sh '''
+set -euo pipefail
+if ! command -v allure >/dev/null 2>&1; then
+  echo "Installing Allure CLI"
+  ALLURE_VER=2.21.0
+  wget -qO /tmp/allure.zip https://github.com/allure-framework/allure2/releases/download/${ALLURE_VER}/allure-${ALLURE_VER}.zip
+  unzip -q /tmp/allure.zip -d /opt/allure || true
+  export PATH=/opt/allure/bin:$PATH
+fi
 if command -v allure >/dev/null 2>&1; then
   allure generate allure-results -o allure-report --clean || true
   echo "Allure report generated at ./allure-report"
