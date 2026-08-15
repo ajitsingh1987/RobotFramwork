@@ -1,14 +1,24 @@
 name: Robot Framework Playwright CI
 
+permissions:
+  contents: write
+  pages: write
+
 on:
   push:
     branches: [ main ]
   pull_request:
     branches: [ main ]
 
+env:
+  ALLURE_VER: '2.21.0'
+
 jobs:
   test:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -31,11 +41,9 @@ jobs:
 
       - name: Initialize RF-Browser (install node wrappers and browsers)
         run: |
-          # rfbrowser may be available as a script after pip install
           if command -v rfbrowser >/dev/null 2>&1; then
             rfbrowser init || true
           else
-            # try to run via Python module if available
             python -m rfbrowser init || true
           fi
 
@@ -65,13 +73,29 @@ jobs:
         run: |
           set -euo pipefail
           echo "Installing Allure CLI to /opt/allure"
-          ALLURE_VER=2.21.0
-          wget -qO /tmp/allure.zip https://github.com/allure-framework/allure2/releases/download/${ALLURE_VER}/allure-${ALLURE_VER}.zip
+          for i in 1 2 3; do
+            wget -qO /tmp/allure.zip https://github.com/allure-framework/allure2/releases/download/${{ env.ALLURE_VER }}/allure-${{ env.ALLURE_VER }}.zip && break || sleep 5
+            if [ "$i" = '3' ]; then echo 'Failed to download Allure'; fi
+          done
           sudo unzip -q /tmp/allure.zip -d /opt/allure || true
           echo "/opt/allure/bin" >> $GITHUB_PATH
 
+      - name: Install Allure CLI (Windows)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          Write-Host "Installing Allure CLI on Windows via choco if available"
+          if (Get-Command choco -ErrorAction SilentlyContinue) {
+            choco install allure.commandline -y || true
+          } else {
+            Write-Host 'choco not available; attempting manual download'
+            $zip = "$env:TEMP\\allure.zip"
+            Invoke-WebRequest -Uri "https://github.com/allure-framework/allure2/releases/download/${{ env.ALLURE_VER }}/allure-${{ env.ALLURE_VER }}.zip" -OutFile $zip
+            Expand-Archive -Path $zip -DestinationPath "$env:ProgramFiles\\allure" -Force
+            $env:Path += ";$env:ProgramFiles\\allure\\bin"
+          }
+
       - name: Generate Allure report
-        if: runner.os == 'Linux'
         run: |
           set -euo pipefail
           if command -v allure >/dev/null 2>&1; then
@@ -87,3 +111,12 @@ jobs:
         with:
           name: allure-report
           path: allure-report || ''
+
+      - name: Publish Allure report to gh-pages
+        if: success() && runner.os == 'Linux'
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./allure-report
+          publish_branch: gh-pages
+          allow_empty_commit: true
