@@ -1,0 +1,31 @@
+# Python virtual environment
+.venv/
+venv/
+env/
+
+# Playwright browsers
+.local-browsers/
+browser/
+
+# Robot Framework generated files
+results/
+output/
+output.xml
+log.html
+report.html
+playwright-log.txt
+
+# Allure reports
+allure-results/
+allure-report/
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db
