@@ -1,0 +1,45 @@
+pipeline {
+  agent {
+    dockerfile {
+      filename 'Dockerfile'
+      dir '.'
+      // additional args can be provided if needed
+    }
+  }
+  stages {
+    stage('Checkout') {
+      steps { checkout scm }
+    }
+    stage('Setup') {
+      steps {
+        sh 'python -m pip install --upgrade pip'
+        sh 'pip install -r requirements.txt'
+        sh 'python -m playwright install --with-deps'
+        sh 'rfbrowser init || true'
+      }
+    }
+    stage('Run Tests') {
+      steps {
+        sh 'mkdir -p allure-results'
+        sh 'python -m robot --outputdir allure-results --listener allure_robotframework tests'
+      }
+    }
+    stage('Publish') {
+      steps {
+        sh '''
+if command -v allure >/dev/null 2>&1; then
+  allure generate allure-results -o allure-report --clean || true
+  echo "Allure report generated at ./allure-report"
+else
+  echo "Allure CLI not found - keep allure-results for Jenkins Allure plugin to publish"
+fi
+'''
+      }
+    }
+  }
+  post {
+    always {
+      archiveArtifacts artifacts: 'allure-results/**,allure-report/**', fingerprint: true
+    }
+  }
+}
