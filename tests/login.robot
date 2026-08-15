@@ -3,7 +3,8 @@ Library    Browser
 
 *** Test Cases ***
 Verify Google Website
-    New Browser    chromium    headless=False
+    New Browser    chromium    headless=True
     New Page    https://www.google.com
-    Get Title    ==    Google
-    
+    ${title}    Get Title
+    Should Be Equal    ${title}    Google
+    Close Browser

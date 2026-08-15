@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+
+results/
+output/
+allure-results/
+allure-report/
+
+.git/
+.gitignore
+
+.vscode/
