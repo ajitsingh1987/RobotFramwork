@@ -42,7 +42,7 @@ jobs:
       - name: Run Robot tests
         run: |
           mkdir -p allure-results
-          python -m robot --outputdir allure-results --listener allure_robotframework tests
+          python -m robot --outputdir output --listener "allure_robotframework:allure-results" tests
         continue-on-error: true
 
       - name: Upload screenshots

@@ -8,7 +8,7 @@ python -m playwright install --with-deps
 try { rfbrowser init } catch { Write-Host 'rfbrowser init not available or failed; continuing' }
 
 New-Item -ItemType Directory -Force -Path .\allure-results | Out-Null
-python -m robot --outputdir allure-results --listener allure_robotframework tests
+python -m robot --outputdir output --listener "allure_robotframework:allure-results" tests
 
 if (Get-Command allure -ErrorAction SilentlyContinue) {
     allure generate allure-results -o allure-report --clean
