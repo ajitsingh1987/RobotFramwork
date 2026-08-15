@@ -45,6 +45,15 @@ jobs:
           python -m robot --outputdir allure-results --listener allure_robotframework tests
         continue-on-error: true
 
+      - name: Upload screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: screenshots
+          path: |
+            Screeshot
+            allure-results/browser/screenshot
+
       - name: Upload Allure results
         uses: actions/upload-artifact@v4
         with:
